@@ -1,42 +1,164 @@
-﻿<Window x:Class="TMApi.MainWindow"
-       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-       Title="ПЕРЕВОД ДЕНЮЖЕК С ТМА НА ТМ" Height="400" Width="500">
-    <Grid Margin="20" Background="#E8F7E3">
-        <StackPanel>
-            <TextBlock x:Name="instructionText" Text="Инструкция" Foreground="Blue" TextDecorations="Underline" Cursor="Hand" ToolTip="Нажмите, чтобы увидеть инструкцию" MouseLeftButtonDown="InstructionText_MouseLeftButtonDown" Margin="0,10,0,0">
-                <TextBlock.Style>
-                    <Style TargetType="TextBlock">
-                        <Setter Property="Foreground" Value="Blue"/>
-                        <Style.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="TextDecorations" Value="Underline"/>
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </TextBlock.Style>
-            </TextBlock>
-            <Label Content="Денюшки:" FontWeight="Bold" Foreground="Green"/>
-            <TextBox x:Name="amountTextBox" Margin="0,0,0,15"/>
-            <Label Content="API Ключ (кому перевод)" FontWeight="Bold" Foreground="Green"/>
-            <TextBox x:Name="userApiKeyTextBox" Margin="0,0,0,15"/>
-            <Label Content="Платежный пароль (Ваш)" FontWeight="Bold" Foreground="Green"/>
-            <PasswordBox x:Name="payPassTextBox" Margin="0,0,0,15"/>
-            <Label Content="API ключ (ваш, с которого идет перевод)" FontWeight="Bold" Foreground="Green"/>
-            <TextBox x:Name="yourSecretKeyTextBox" Margin="0,0,0,20"/>
-            <Button x:Name="generateButton" Content="Перейти" Width="300" Height="30" HorizontalAlignment="Center" Click="GenerateButton_Click" Margin="0,10,0,0">
-                <Button.Style>
-                    <Style TargetType="Button">
-                        <Setter Property="Background" Value="Green"/>
-                        <Setter Property="Foreground" Value="White"/>
-                        <Style.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="LimeGreen"/>
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </Button.Style>
-            </Button>
-        </StackPanel>
-    </Grid>
+<Window x:Class="TMApi.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TMApi · Market.CSGO" Width="1080" Height="820" MinWidth="780" MinHeight="620"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Background}"
+        Foreground="{StaticResource Text}" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Background="{StaticResource Surface}">
+            <DockPanel Margin="28,15">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <Border Background="{StaticResource Accent}" CornerRadius="9" Width="39" Height="39">
+                        <TextBlock Text="TM" FontSize="14" FontWeight="Bold" Foreground="#102521"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="TMApi" FontSize="21" FontWeight="SemiBold" Margin="11,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="TransferNav" Style="{StaticResource Nav}" Content="Перевод" Click="Navigate" Margin="0,0,4,0"/>
+                    <Button x:Name="AccountsNav" Style="{StaticResource Nav}" Content="Аккаунты" Click="Navigate" Margin="0,0,4,0"/>
+                    <Button x:Name="HelpNav" Style="{StaticResource Nav}" Content="Справка" Click="Navigate"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <ScrollViewer x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid MaxWidth="1140" Margin="30,28,30,30">
+                <StackPanel x:Name="TransferPage">
+                    <TextBlock Text="Перевод баланса" Style="{StaticResource Heading}"/>
+                    <TextBlock Text="Между аккаунтами Market.CSGO" Style="{StaticResource Hint}" Margin="0,6,0,22"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="3*"/>
+                            <ColumnDefinition Width="20"/>
+                            <ColumnDefinition Width="2*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel x:Name="TransferFields">
+                                <Label Target="{Binding ElementName=Amount}" Content="_Сумма в рублях"/>
+                                <TextBox x:Name="Amount" FontSize="22" MaxLength="24" PreviewTextInput="Amount_PreviewTextInput"/>
+                                <Label Target="{Binding ElementName=SenderKey}" Content="API-ключ _отправителя" Margin="0,15,0,0"/>
+                                <PasswordBox x:Name="SenderKey"/>
+                                <Label Target="{Binding ElementName=RecipientKey}" Content="API-ключ _получателя" Margin="0,15,0,0"/>
+                                <PasswordBox x:Name="RecipientKey"/>
+                                <Label Target="{Binding ElementName=PaymentPassword}" Content="Платёжный пароль или код _2FA" Margin="0,15,0,0"/>
+                                <PasswordBox x:Name="PaymentPassword"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                                    <Button Content="Проверить перевод" Style="{StaticResource Primary}" Click="Review_Click"/>
+                                    <Button Content="Очистить" Margin="8,0,0,0" Click="Clear_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <StackPanel Grid.Column="2">
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="Сохранённые аккаунты" FontSize="18" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Выбери аккаунт, чтобы заполнить ключ отправителя или получателя." Style="{StaticResource Hint}" Margin="0,7,0,13"/>
+                                    <ListBox x:Name="TransferAccounts" DisplayMemberPath="AccountName" MinHeight="76" MaxHeight="183"
+                                             Background="{StaticResource Field}" Foreground="{StaticResource Text}" BorderBrush="{StaticResource Line}"
+                                             AutomationProperties.Name="Сохранённые аккаунты для перевода" SelectionChanged="TransferAccounts_SelectionChanged"/>
+                                    <TextBlock x:Name="TransferAccountsEmpty" Text="Список пока пуст." Style="{StaticResource Hint}" Margin="0,8,0,0"/>
+                                    <WrapPanel Margin="0,11,0,0">
+                                        <Button x:Name="UseSender" Content="Отправитель" Click="UseSender_Click" Margin="0,0,6,6" Padding="10,7" IsEnabled="False"/>
+                                        <Button x:Name="UseRecipient" Content="Получатель" Click="UseRecipient_Click" Margin="0,0,0,6" Padding="10,7" IsEnabled="False"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Статус перевода" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,7"/>
+                                    <TextBlock x:Name="TransferStatus" Style="{StaticResource Hint}" Text="Заполни форму. Перед отправкой можно проверить сумму и получателя."
+                                               AutomationProperties.LiveSetting="Polite"/>
+                                    <Button x:Name="CheckStatusButton" Content="Проверить статус" Click="CheckStatus_Click"
+                                            Visibility="Collapsed" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel x:Name="AccountsPage" Visibility="Collapsed">
+                    <TextBlock Text="Аккаунты" Style="{StaticResource Heading}"/>
+                    <TextBlock Text="Сохраняй аккаунты для быстрого заполнения формы перевода." Style="{StaticResource Hint}" Margin="0,6,0,22"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="3*"/>
+                            <ColumnDefinition Width="20"/>
+                            <ColumnDefinition Width="2*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <WrapPanel>
+                                    <Button x:Name="AddButton" Content="Добавить" Style="{StaticResource Primary}" Click="Add_Click" Margin="0,0,8,8"/>
+                                    <Button Content="Импорт JSON" Click="Import_Click" Margin="0,0,8,8"/>
+                                    <Button Content="Резервная копия" Click="Export_Click" Margin="0,0,0,8"/>
+                                </WrapPanel>
+                                <Label Target="{Binding ElementName=Search}" Content="_Поиск по названию" Margin="0,7,0,0"/>
+                                <TextBox x:Name="Search" TextChanged="Search_Changed"/>
+                                <ListBox x:Name="SavedAccounts" DisplayMemberPath="AccountName" MinHeight="120" MaxHeight="250"
+                                         Margin="0,13,0,0" Background="{StaticResource Field}" Foreground="{StaticResource Text}"
+                                         BorderBrush="{StaticResource Line}" AutomationProperties.Name="Сохранённые аккаунты"
+                                         SelectionChanged="SavedAccounts_SelectionChanged"/>
+                                <TextBlock x:Name="AccountsEmpty" Style="{StaticResource Hint}" Margin="0,9,0,0"/>
+                                <WrapPanel Margin="0,12,0,0">
+                                    <Button x:Name="EditButton" Content="Изменить" Click="Edit_Click" IsEnabled="False" Margin="0,0,7,0"/>
+                                    <Button x:Name="DeleteButton" Content="Удалить" Click="Delete_Click" IsEnabled="False" Foreground="{StaticResource Danger}"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top">
+                            <StackPanel>
+                                <StackPanel x:Name="AccountEditor" Visibility="Collapsed">
+                                    <TextBlock x:Name="EditorHeading" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,13"/>
+                                    <Label Target="{Binding ElementName=AccountName}" Content="_Название"/>
+                                    <TextBox x:Name="AccountName"/>
+                                    <Label Target="{Binding ElementName=AccountKey}" Content="API-_ключ" Margin="0,12,0,0"/>
+                                    <PasswordBox x:Name="AccountKey"/>
+                                    <Label Target="{Binding ElementName=AccountPassword}" Content="Платёжный па_роль" Margin="0,12,0,0"/>
+                                    <PasswordBox x:Name="AccountPassword"/>
+                                    <TextBlock Text="Пароль можно оставить пустым." Style="{StaticResource Hint}" Margin="0,5,0,0"/>
+                                    <WrapPanel Margin="0,14,0,0">
+                                        <Button Content="Сохранить" Style="{StaticResource Primary}" Click="SaveAccount_Click" Margin="0,0,8,6"/>
+                                        <Button Content="Отмена" Click="CancelEdit_Click" Margin="0,0,0,6"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                                <StackPanel x:Name="AccountOverview">
+                                    <TextBlock Text="Локальное хранение" FontSize="18" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Ключи и пароли защищены средствами Windows. Экспорт JSON содержит их в открытом виде для совместимости со старой версией."
+                                               Style="{StaticResource Hint}" Margin="0,7,0,0"/>
+                                </StackPanel>
+                                <TextBlock x:Name="AccountStatus" Style="{StaticResource Hint}" Margin="0,9,0,0"
+                                           Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel x:Name="HelpPage" Visibility="Collapsed">
+                    <TextBlock Text="Справка" Style="{StaticResource Heading}"/>
+                    <Border Style="{StaticResource Card}" Margin="0,20,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Как перевести баланс" FontSize="20" FontWeight="SemiBold"/>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,0">
+                                Укажи сумму в рублях, ключи отправителя и получателя, затем введи платёжный пароль или текущий код 2FA отправителя.
+                                Нажми «Проверить перевод», сверь сумму и получателя и подтверди отправку.
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,13"
+                                       Text="Для перевода нужен API-ключ с разрешением на перевод средств. Если итог неизвестен, проверь статус, прежде чем отправлять повторно."/>
+                            <WrapPanel>
+                                <Button Content="Документация Market.CSGO" Click="OpenDocs_Click" Margin="0,0,8,7"/>
+                                <Button Content="Платёжный пароль" Click="OpenPasswordSettings_Click" Margin="0,0,0,7"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Аккаунты из старой версии" FontSize="20" FontWeight="SemiBold"/>
+                            <TextBlock Text="В разделе «Аккаунты» нажми «Импорт JSON» и выбери старый account_data.json или резервную копию. Список обновится сразу, без перезапуска."
+                                       Style="{StaticResource Hint}" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
 </Window>
